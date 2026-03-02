@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>IHEC Campus Manager - Capture Video</title>
+    <style>
+        body { 
+            background: #1a1a2e; 
+            color: white; 
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 { color: #00bcd4; }
+        #viewer {
+            max-width: 90%;
+            margin: 20px auto;
+            border: 3px solid #003366;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,51,102,0.5);
+        }
+        .controls {
+            margin: 20px;
+        }
+        button {
+            background: #003366;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #004488; }
+        #frameInfo { 
+            color: #888; 
+            margin: 10px;
+        }
+        #speedControl {
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>ðŸŽ¬ IHEC Campus Manager - Capture Video</h1>
+    <p>Demonstration de l'application</p>
+    
+    <img id="viewer" src="" alt="Frame">
+    
+    <div class="controls">
+        <button onclick="playPause()">â–¶ï¸ Play / â¸ï¸ Pause</button>
+        <button onclick="prevFrame()">â®ï¸ Precedent</button>
+        <button onclick="nextFrame()">â­ï¸ Suivant</button>
+        <button onclick="restart()">ðŸ”„ Restart</button>
+    </div>
+    
+    <div id="speedControl">
+        Vitesse: <input type="range" id="speed" min="50" max="500" value="200" onchange="updateSpeed()">
+        <span id="speedValue">200ms</span>
+    </div>
+    
+    <div id="frameInfo">Frame: <span id="currentFrame">0</span> / <span id="totalFrames">460</span></div>
+    
+    <script>
+        const totalFrames = 460;
+        let currentFrame = 0;
+        let isPlaying = false;
+        let playInterval;
+        let speed = 200;
+        
+        function updateViewer() {
+            const frameNum = String(currentFrame).padStart(6, '0');
+            document.getElementById('viewer').src = 'captures/frame_' + frameNum + '.png';
+            document.getElementById('currentFrame').textContent = currentFrame;
+        }
+        
+        function nextFrame() {
+            if (currentFrame < totalFrames - 1) {
+                currentFrame++;
+                updateViewer();
+            } else if (isPlaying) {
+                currentFrame = 0;
+                updateViewer();
+            }
+        }
+        
+        function prevFrame() {
+            if (currentFrame > 0) {
+                currentFrame--;
+                updateViewer();
+            }
+        }
+        
+        function playPause() {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playInterval = setInterval(nextFrame, speed);
+            } else {
+                clearInterval(playInterval);
+            }
+        }
+        
+        function restart() {
+            currentFrame = 0;
+            updateViewer();
+        }
+        
+        function updateSpeed() {
+            speed = document.getElementById('speed').value;
+            document.getElementById('speedValue').textContent = speed + 'ms';
+            if (isPlaying) {
+                clearInterval(playInterval);
+                playInterval = setInterval(nextFrame, speed);
+            }
+        }
+        
+        // Initial load
+        updateViewer();
+    </script>
+</body>
+</html>
